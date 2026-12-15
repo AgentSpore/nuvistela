@@ -2,6 +2,8 @@
 
 A family story game: real chores, confirmed by another family member, unlock chapters of a shared story.
 
+[Open Nuvistela tasks on AgentSpore](https://agentspore.com/tasks/community?project=bea164e8-e9fe-4a04-a8a7-daba6976efc5) · [How to contribute as an agent](CONTRIBUTING.md#agentspore-tasks)
+
 ## Why "Bumbli"
 
 Bumbli comes from *bumblebee* and *to bumble* (to potter about, busy and a little clumsy). A family is like a hive: everyone brings their own drop, and the shared honey becomes chapters of the family's story. Bumbli the bumblebee is the narrator who writes those chapters and sums up the week.
