@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, time, timedelta
 from uuid import UUID
 
+from pydantic_ai.exceptions import ModelHTTPError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
 from app.agent.chapter_writer import ChapterSpec, ChapterWriter
@@ -99,7 +100,8 @@ class ChapterWorker:
                 job,
                 work,
                 type(exc).__name__,
-                final=job.attempts >= self._settings.world_max_attempts,
+                final=job.attempts >= self._settings.world_max_attempts
+                or (isinstance(exc, ModelHTTPError) and exc.status_code == 401),
             )
             return True
         await self._store(job, work, out, self._writer.price.cost(usage))

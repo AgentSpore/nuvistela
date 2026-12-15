@@ -442,3 +442,11 @@ def test_a_world_stored_before_reactions_still_loads_without_one() -> None:
     assert World.model_validate(stored).first_quest is not None
     with pytest.raises(ValidationError):
         GeneratedWorld.model_validate(stored)
+
+
+async def test_auth_refusal_opens_a_template_without_retries(env: Env, db_fetch, caplog) -> None:
+    _, _, fid = await begin(env)
+    env.fail[:] = [ModelHTTPError(401, "m", {"error": "private-detail"})]
+    assert await env.drain() == 1
+    assert [(q["seq"], q["source"]) for q in await quests(db_fetch, fid)] == [(1, "template")]
+    assert "status=401" in caplog.text and "private-detail" not in caplog.text

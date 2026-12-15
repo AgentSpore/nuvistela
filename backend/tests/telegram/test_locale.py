@@ -38,9 +38,7 @@ def test_telegram_language_code_maps_to_a_locale(code, locale) -> None:
 
 
 def test_every_table_has_all_four_locales() -> None:
-    assert texts.TABLES
-    for table in texts.TABLES:
-        assert set(table) == set(texts.LOCALES)
+    assert {frozenset(table) for table in texts.TABLES} == {frozenset(texts.LOCALES)}
 
 
 def test_unknown_locale_falls_back_to_english() -> None:
