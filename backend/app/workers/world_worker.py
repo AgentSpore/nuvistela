@@ -65,8 +65,12 @@ class WorldWorker:
         except Exception as exc:  # noqa: BLE001 (generator boundary: every failure must count as an attempt)
             # Class name only: provider text may carry request details.
             logger.warning("world job failed: %s attempt=%s", type(exc).__name__, job.attempts)
-            self._warn_once_on_refusal(exc, job)
-            await self._record_failure(job, type(exc).__name__, members)
+            unauthorized = isinstance(exc, ModelHTTPError) and exc.status_code == 401
+            if unauthorized:
+                logger.warning("world provider rejected authentication: status=401")
+            else:
+                self._warn_once_on_refusal(exc, job)
+            await self._record_failure(job, type(exc).__name__, members, final=unauthorized)
             return True
         async with self._engine.begin() as conn:
             await self._gate.settle(conn, job.id, job.attempts, self._generator.price.cost(usage))

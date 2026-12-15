@@ -11,7 +11,7 @@ import httpx2
 import pytest
 from httpx import AsyncClient
 from pydantic import SecretStr, ValidationError
-from pydantic_ai.exceptions import ModelAPIError
+from pydantic_ai.exceptions import ModelAPIError, ModelHTTPError
 from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
@@ -58,7 +58,9 @@ class Env:
     worker: ChapterWorker
     writer: ChapterWriter
     calls: list[str] = field(default_factory=list)
-    fail: list[bool] = field(default_factory=list)  # truthy = the next model call fails
+    fail: list[bool | ModelHTTPError] = field(
+        default_factory=list
+    )  # truthy = the next model call fails
     crash: list[bool] = field(default_factory=list)  # truthy = the worker dies mid-call
     hang: list[bool] = field(default_factory=list)  # truthy = the next model call never answers
 
@@ -95,7 +97,9 @@ async def env(postgres_url: str, agent, db_fetch) -> AsyncIterator[Env]:
         state.calls.append(json.dumps([str(m) for m in messages]))
         if state.crash and state.crash.pop(0):
             raise Crash
-        if state.fail and state.fail.pop(0):
+        if state.fail and (failure := state.fail.pop(0)):
+            if isinstance(failure, ModelHTTPError):
+                raise failure
             raise ModelAPIError("m", "boom")
         if state.hang and state.hang.pop(0):
             await asyncio.Event().wait()
@@ -660,3 +664,13 @@ async def test_note_reaches_the_model_with_member_names_masked(env: Env) -> None
     sent = env.calls[0]
     assert "(player) told (player) the whole story" in sent
     assert "Bobby" not in sent and "Anya" not in sent
+
+
+async def test_auth_refusal_opens_next_template_without_retries(env: Env) -> None:
+    adult, fid, _ = await finish_quest(env)
+    env.fail[:] = [ModelHTTPError(401, "m", {})]
+    await env.drain()
+    assert len(env.calls) == 1
+    got = await adventure(env, adult, fid)
+    assert got["chapters"][0]["status"] == "delayed_model"
+    assert got["quest"]["source"] == "template" and got["quest"]["seq"] == 2
