@@ -118,19 +118,16 @@ describe("policy text", () => {
     expect(container.querySelectorAll("p")).toHaveLength(2);
   });
 
-  it("ships the same shape, version, operator and email placeholder in all four locales", () => {
+  it("ships the same shape, version and platform attribution in all four locales", () => {
     for (const msg of [ru, en, es, zh]) {
       expect(msg.privacy.version).toBe("2026-11-18");
-      expect(JSON.stringify(msg.privacy)).toMatch(/[OGRNIP]/);
-      expect(JSON.stringify(msg.privacy)).not.toMatch(
-        /\[(operator|оператор|operador|运营方)\]/,
-      );
+      const policy = msg.privacy.sections.flatMap(({ h, p }) => [h, ...p]).join(" ");
+      expect(msg.privacy.sections[0]!.p[0]).toContain("AgentSpore");
+      expect(policy).not.toMatch(/\d{10,}|@|\[[^\]]+\]/);
       expect(msg.privacy.sections).toHaveLength(ru.privacy.sections.length);
       msg.privacy.sections.forEach((s, i) =>
         expect(s.p).toHaveLength(ru.privacy.sections[i]!.p.length),
       );
-      expect(JSON.stringify(msg.privacy)).not.toMatch(/\[(email|почта|correo|邮箱)\]/);
-      expect(JSON.stringify(msg.privacy).match(/privacy@example\.com/g)).toHaveLength(3);
     }
   });
 });
