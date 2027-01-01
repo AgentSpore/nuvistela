@@ -20,6 +20,11 @@ const SOURCES = [
   "telegram",
   "substack",
   "youtube",
+  "hn",
+  "producthunt",
+  "habr",
+  "reddit",
+  "x_ads",
 ] as const;
 type PilotSource = (typeof SOURCES)[number];
 const sessionSchema = z.object({ session_id: z.uuid(), source: z.enum(SOURCES) });
