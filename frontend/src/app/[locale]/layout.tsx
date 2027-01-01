@@ -25,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "meta" });
   return {
+    robots: { index: false, follow: false },
     title: t("title"),
     description: t("description"),
     manifest: "/manifest.webmanifest",

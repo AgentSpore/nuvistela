@@ -1,3 +1,4 @@
+import { languages, landingUrls } from "@/lib/search";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
@@ -24,6 +25,8 @@ export async function generateMetadata({
   return {
     title,
     description,
+    robots: { index: true, follow: true },
+    alternates: { canonical: landingUrls[locale], languages },
     openGraph: {
       type: "website",
       url: `${SITE_URL}/${path}`,
