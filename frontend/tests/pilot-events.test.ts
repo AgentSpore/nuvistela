@@ -28,7 +28,7 @@ describe("anonymous pilot attribution", () => {
     expect(first.publicDemoUrl("es")).toBe(`${location.origin}/es?source=share#demo`);
     expect(first.publicDemoUrl("ru")).toBe(`${location.origin}/?source=share#demo`);
   });
-  it.each(["x", "telegram", "substack", "youtube"])(
+  it.each(["x", "telegram", "substack", "youtube", "hn", "producthunt", "habr", "reddit", "x_ads"])(
     "reads launch source %s from the address",
     async (source) => {
       history.replaceState(null, "", `/?source=${source}&utm_campaign=launch`);
