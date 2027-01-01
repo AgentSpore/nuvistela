@@ -25,6 +25,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    verification: { yandex: "43990bc000d5a737" },
     robots: { index: true, follow: true },
     alternates: { canonical: landingUrls[locale], languages },
     openGraph: {
